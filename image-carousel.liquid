@@ -1,0 +1,321 @@
+<!-- sections/image-carousel.liquid -->
+{%- assign carousel_id = section.id -%}
+{%- assign scroll_speed = section.settings.scroll_speed | default: 40 -%}
+{%- assign pause_on_hover = section.settings.pause_on_hover | default: true -%}
+
+<style>
+  .carousel-section-{{ carousel_id }} {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    border-radius: 15px;
+    padding: 20px 0;
+    margin: {{ section.settings.margin_top }}px 0 {{ section.settings.margin_bottom }}px;
+  }
+
+  .carousel-track-{{ carousel_id }} {
+    display: flex;
+    animation: scroll-{{ carousel_id }} {{ scroll_speed }}s linear infinite;
+    width: fit-content;
+  }
+
+  @keyframes scroll-{{ carousel_id }} {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  {% if pause_on_hover %}
+  .carousel-track-{{ carousel_id }}:hover {
+    animation-play-state: paused;
+  }
+  {% endif %}
+
+  .image-item-{{ carousel_id }} {
+    min-width: {{ section.settings.image_width | default: 280 }}px;
+    height: {{ section.settings.image_height | default: 350 }}px;
+    margin: 0 {{ section.settings.image_spacing | default: 0 }}px;
+    background: white;
+    border-radius: {{ section.settings.border_radius | default: 15 }}px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+  }
+
+  .image-item-{{ carousel_id }}:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+  }
+
+  .carousel-image-{{ carousel_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+    background: #f8f9fa;
+  }
+
+  .image-item-{{ carousel_id }}:hover .carousel-image-{{ carousel_id }} {
+    transform: scale(1.05);
+  }
+
+  .image-overlay-{{ carousel_id }} {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    color: white;
+    padding: 20px;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+
+  .image-item-{{ carousel_id }}:hover .image-overlay-{{ carousel_id }} {
+    transform: translateY(0);
+  }
+
+  .image-title-{{ carousel_id }} {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  .image-description-{{ carousel_id }} {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+
+  @media (max-width: 768px) {
+    .image-item-{{ carousel_id }} {
+      min-width: 250px;
+      height: 320px;
+      margin: 0 10px;
+    }
+  }
+</style>
+
+<section class="carousel-section-{{ carousel_id }}">
+  <div class="carousel-track-{{ carousel_id }}">
+    {%- comment -%} First set of images {%- endcomment -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'image' -%}
+        <div class="image-item-{{ carousel_id }}" {{ block.shopify_attributes }}>
+          {%- if block.settings.image -%}
+            {%- liquid
+              assign image_alt = block.settings.image.alt | default: block.settings.title | default: ''
+              assign loading = 'lazy'
+              if forloop.index <= 3
+                assign loading = 'eager'
+              endif
+            -%}
+            <img 
+              src="{{ block.settings.image | image_url: width: 800 }}"
+              alt="{{ image_alt }}"
+              class="carousel-image-{{ carousel_id }}"
+              loading="{{ loading }}"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+            >
+          {%- else -%}
+            <div class="carousel-image-{{ carousel_id }}" style="display: flex; align-items: center; justify-content: center; color: #666; background: #f8f9fa;">
+              📷 No Image
+            </div>
+          {%- endif -%}
+          
+          {%- if block.settings.title != blank or block.settings.description != blank -%}
+            <div class="image-overlay-{{ carousel_id }}">
+              {%- if block.settings.title != blank -%}
+                <div class="image-title-{{ carousel_id }}">{{ block.settings.title }}</div>
+              {%- endif -%}
+              {%- if block.settings.description != blank -%}
+                <div class="image-description-{{ carousel_id }}">{{ block.settings.description }}</div>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- comment -%} Duplicate set for seamless loop {%- endcomment -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'image' -%}
+        <div class="image-item-{{ carousel_id }}">
+          {%- if block.settings.image -%}
+            <img 
+              src="{{ block.settings.image | image_url: width: 800 }}"
+              alt="{{ block.settings.image.alt | default: block.settings.title | default: '' }}"
+              class="carousel-image-{{ carousel_id }}"
+              loading="lazy"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+            >
+          {%- else -%}
+            <div class="carousel-image-{{ carousel_id }}" style="display: flex; align-items: center; justify-content: center; color: #666; background: #f8f9fa;">
+              📷 No Image
+            </div>
+          {%- endif -%}
+          
+          {%- if block.settings.title != blank or block.settings.description != blank -%}
+            <div class="image-overlay-{{ carousel_id }}">
+              {%- if block.settings.title != blank -%}
+                <div class="image-title-{{ carousel_id }}">{{ block.settings.title }}</div>
+              {%- endif -%}
+              {%- if block.settings.description != blank -%}
+                <div class="image-description-{{ carousel_id }}">{{ block.settings.description }}</div>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} Schema for Shopify theme customizer {%- endcomment -%}
+{% schema %}
+{
+  "name": "Image Carousel",
+  "tag": "section",
+  "class": "image-carousel-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Carousel Settings"
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "label": "Scroll Speed (seconds)",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "default": 40,
+      "info": "Higher number = slower scroll"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Image Dimensions"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Image Width (px)",
+      "min": 200,
+      "max": 400,
+      "step": 10,
+      "default": 280
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Image Height (px)",
+      "min": 250,
+      "max": 500,
+      "step": 10,
+      "default": 350
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner Radius (px)",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 15,
+      "info": "0 = square corners, higher = more rounded"
+    },
+    {
+      "type": "range",
+      "id": "image_spacing",
+      "label": "Image Spacing (px)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Top Margin (px)",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Bottom Margin (px)",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Image Title",
+          "info": "Optional title that appears on hover"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Image Description",
+          "info": "Optional description that appears on hover"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image Carousel",
+      "blocks": [
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
